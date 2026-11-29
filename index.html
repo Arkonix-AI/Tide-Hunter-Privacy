@@ -3,129 +3,557 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="UKHO tidal predictions, 7-day tidal trends, moon phases, and offline backup for UK coastal fishing, beach trips, and shoreline planning. Zero ads, no sign-in, no tracking.">
     <title>Tide Hunter &mdash; UK Tide Predictions &amp; Moon Phases</title>
-    <meta name="description" content="UKHO tidal predictions, interactive tide curves, moon phase cycles, and location finder for UK coastal fishing, beach trips, and shoreline planning.">
     <style>
-        * { box-sizing: border-box; }
         :root {
+            --navy: #0a192f;
+            --navy-light: #112240;
+            --slate: #1d2d50;
+            --teal: #00b39a;
+            --teal-dim: rgba(0, 179, 154, 0.12);
             --accent: #0077b6;
             --accent-hover: #005f8a;
-            --dark: #1a1a2e;
-            --muted: #666;
-            --bg: #f4f6f8;
-            --card: #ffffff;
+            --text: #e6f1ff;
+            --text-muted: #8bacd9;
+            --bg: #081426;
+            --card: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --white: #ffffff;
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Inter', sans-serif;
             line-height: 1.6;
-            color: #1a1a2e;
+            color: var(--text);
             background: var(--bg);
             margin: 0;
             padding: 0;
+            -webkit-font-smoothing: antialiased;
         }
-        .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
-        header { background: var(--dark); color: #fff; padding: 3rem 0 2rem; text-align: center; }
-        header .app-icon { width: 96px; height: 96px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); margin-bottom: 1rem; display: block; margin-left: auto; margin-right: auto; }
-        header h1 { margin: 0 0 0.5rem; font-size: 2rem; }
-        header p.subtitle { margin: 0 0 1.5rem; color: #cbd5e0; font-size: 1.1rem; }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* ---------- Header / Hero ---------- */
+        header {
+            position: relative;
+            padding: 5rem 0 6rem;
+            overflow: hidden;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--teal-dim) 0%, transparent 70%);
+            filter: blur(80px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header .container { position: relative; z-index: 1; }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1rem;
+            background: var(--teal-dim);
+            color: #6ee7d1;
+            border: 1px solid rgba(0, 179, 154, 0.3);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(6px);
+        }
+
+        .hero-badge::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: #6ee7d1;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #6ee7d1;
+        }
+
+        .app-icon {
+            width: 110px;
+            height: 110px;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--card-border);
+            display: block;
+            margin: 0 auto 1.5rem;
+            object-fit: cover;
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            text-align: center;
+            background: linear-gradient(135deg, #fff 0%, #94d7f2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p.subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 2.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
         .btn {
-            display: inline-block;
-            background: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.9rem 1.75rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn--primary {
+            background: var(--teal);
+            color: var(--white);
+            box-shadow: 0 10px 25px rgba(0, 179, 154, 0.35);
+        }
+
+        .btn--primary:hover {
+            background: #00c3a9;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(0, 179, 154, 0.45);
+        }
+
+        .btn--outline {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--card-border);
+        }
+
+        .btn--outline:hover {
+            border-color: var(--teal);
+            color: #6ee7d1;
+        }
+
+        .feature-graphic {
+            margin-top: 3rem;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            display: block;
+        }
+
+        /* ---------- Sections ---------- */
+        section { padding: 5rem 0; }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 3.5rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        /* ---------- Features ---------- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem 1.75rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--teal);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--teal-dim);
+            color: #6ee7d1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+            border: 1px solid rgba(0, 179, 154, 0.2);
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ---------- Screenshots ---------- */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .screenshot-wrap {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 9 / 16;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .screenshot-wrap:hover {
+            transform: translateY(-6px);
+            border-color: var(--teal);
+            box-shadow: 0 20px 40px -12px rgba(0, 179, 154, 0.3);
+        }
+
+        .screenshot-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .screenshot-label {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            right: 1rem;
+            background: rgba(10, 25, 47, 0.85);
+            color: #fff;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* ---------- Privacy ---------- */
+        .privacy-card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .privacy-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .privacy-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.5rem;
+            color: var(--text);
+        }
+
+        .privacy-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .privacy-card ul {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            padding-left: 1.25rem;
+        }
+
+        .privacy-card li { margin-bottom: 0.4rem; }
+
+        .privacy-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* ---------- Contact ---------- */
+        .contact-card {
+            background: linear-gradient(135deg, var(--navy-light) 0%, var(--slate) 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .contact-card h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .contact-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1.05rem;
+        }
+
+        .contact-email {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
             color: #fff;
             text-decoration: none;
-            padding: 0.85rem 1.75rem;
-            border-radius: 8px;
+            padding: 1rem 1.75rem;
+            border-radius: 12px;
             font-weight: 700;
             font-size: 1.05rem;
-            box-shadow: 0 4px 14px rgba(0,119,182,0.35);
-            transition: background 0.2s, transform 0.1s;
+            transition: background 0.2s, border-color 0.2s;
         }
-        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-        .btn:active { transform: translateY(0); }
-        section { padding: 3rem 0; }
-        h2 { font-size: 1.5rem; margin-bottom: 1.5rem; color: var(--dark); border-bottom: 2px solid var(--accent); display: inline-block; padding-bottom: 0.4rem; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-        .screenshot { background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
-        .screenshot img { width: 100%; height: auto; display: block; aspect-ratio: 9/16; object-fit: cover; }
-        .screenshot p { padding: 0.75rem; font-size: 0.9rem; color: var(--muted); margin: 0; text-align: center; }
-        .card { background: var(--card); border-radius: 10px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; margin-bottom: 1.5rem; }
-        .policy-body { font-size: 0.95rem; color: #333; }
-        .policy-body h3 { color: var(--accent); margin-top: 1.25rem; }
-        .policy-body ul { padding-left: 1.25rem; }
-        .policy-body li { margin-bottom: 0.4rem; }
-        .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
-        .links { margin-top: 1rem; }
-        .links a { color: var(--accent); text-decoration: none; margin-right: 1rem; }
-        .links a:hover { text-decoration: underline; }
-        footer { background: var(--dark); color: #cbd5e0; padding: 2rem 0; text-align: center; font-size: 0.9rem; border-top: 1px solid #2d3748; }
-        footer a { color: #90cdf4; text-decoration: none; }
-        footer a:hover { text-decoration: underline; }
-        @media (max-width: 600px) {
-            header { padding: 2rem 0 1.5rem; }
-            header h1 { font-size: 1.6rem; }
+
+        .contact-email:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--teal);
+            color: #6ee7d1;
+        }
+
+        /* ---------- Footer ---------- */
+        footer {
+            border-top: 1px solid var(--card-border);
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        footer .container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        footer a:hover { color: #6ee7d1; }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 640px) {
+            header { padding: 3.5rem 0 4.5rem; }
+            .hero-actions { flex-direction: column; align-items: center; }
+            .btn { width: 100%; max-width: 300px; justify-content: center; }
+            .privacy-card { padding: 1.75rem 1.25rem; }
+            .contact-card { padding: 2rem 1.25rem; }
+            .screenshots-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
             .container { padding: 0 1rem; }
-            section { padding: 2rem 0; }
+            .features-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
 <header>
-    <img src="app-icon.png" alt="Tide Hunter icon" class="app-icon">
-    <h1>Tide Hunter</h1>
-    <p class="subtitle">UKHO tidal predictions &bull; interactive tide curves &bull; moon phases &bull; coastal location finder</p>
-    <a href="https://play.google.com/store/apps/details?id=com.aistudio.tidehunter.morfth" class="btn" target="_blank" rel="noopener">Download on Google Play</a>
+    <div class="hero-glow"></div>
+    <div class="container">
+        <img src="feature-graphic.png" alt="Tide Hunter feature graphic" class="feature-graphic">
+        <div class="hero-badge">&bull; Zero Ads &bull; No Sign-In &bull; No Tracking</div>
+        <img src="app-icon.png" alt="Tide Hunter app icon" class="app-icon">
+        <h1>Tide Hunter</h1>
+        <p class="subtitle">UKHO tidal predictions, 7-day trends, moon phases, and offline backup for UK coastal fishing, beach trips, and shoreline planning.</p>
+        <div class="hero-actions">
+            <a href="https://play.google.com/store/apps/details?id=com.aistudio.tidehunter.morfth" class="btn btn--primary" target="_blank" rel="noopener">
+                Download on Google Play
+            </a>
+            <a href="#privacy" class="btn btn--outline">Privacy Policy</a>
+        </div>
+    </div>
 </header>
 
-<div class="container">
-    <section>
-        <h2>About Tide Hunter</h2>
-        <div class="card">
-            <p>Tide Hunter provides accurate UK Hydrographic Office tidal predictions for UK coastal locations &mdash; ideal for sea and shore fishing, beach trips, and shoreline planning.</p>
-            <ul style="margin-top: 1rem;">
-                <li>Interactive tide curve charts with a live &ldquo;now&rdquo; marker</li>
-                <li>Moon phase and spring&ndash;neap lunar cycle information</li>
-                <li>Location finder for nearby UKHO tide stations</li>
-                <li>Home-screen widget for quick tide tracking</li>
-                <li>Material 3 light and dark themes</li>
-                <li>No ads &bull; No sign-in required &bull; No data collection</li>
-            </ul>
-            <p class="meta"><strong>App ID:</strong> com.aistudio.tidehunter.morfth &nbsp;&bull;&nbsp; <strong>Version:</strong> 2.0</p>
-            <p>Not to be relied upon for sailing, marine navigation, or dangerous situations. Weather, wind, swell, and air pressure can alter actual water levels. Tide Hunter is an independent app, not affiliated with or endorsed by the Admiralty or UKHO.</p>
+<section id="features">
+    <div class="container">
+        <div class="section-header">
+            <h2>Built for the Coast</h2>
+            <p>Reliable UK tidal predictions with the tools coastal visitors actually need &mdash; from live curves to offline backup when signal drops.</p>
         </div>
-    </section>
-
-    <section>
-        <h2>Screenshots</h2>
-        <div class="grid">
-            <div class="screenshot">
-                <img src="screenshot-1.png" alt="Tide curve chart">
-                <p>Interactive tide curve</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">&#128267;</div>
+                <h3>Live 24-Hour Tide Curve</h3>
+                <p>Touch and drag along the interactive curve to inspect water height at any minute, with daylight shading and a live &ldquo;NOW&rdquo; indicator.</p>
             </div>
-            <div class="screenshot">
-                <img src="screenshot-2.png" alt="Moon phases">
-                <p>Moon phases &amp; spring&ndash;neap</p>
+            <div class="feature-card">
+                <div class="feature-icon">&#128197;</div>
+                <h3>7-Day Tidal Trends</h3>
+                <p>View multi-day envelope and range bar charts, spot building spring or easing neap cycles, and jump to any day.</p>
             </div>
-            <div class="screenshot">
-                <img src="screenshot-3.png" alt="Station finder">
-                <p>Location / station finder</p>
+            <div class="feature-card">
+                <div class="feature-icon">&#127760;</div>
+                <h3>Moon &amp; Tides</h3>
+                <p>Spring&ndash;neap cycle tracking plus a built-in Moon Phase Calculator to plan trips on any date.</p>
             </div>
-            <div class="screenshot">
-                <img src="screenshot-4.png" alt="Home screen widget">
-                <p>Home-screen widget</p>
+            <div class="feature-card">
+                <div class="feature-icon">&#128663;</div>
+                <h3>Offline Backup</h3>
+                <p>44 UK Class A stations available offline via an on-device harmonic model &mdash; clearly labelled as Gauge LAT, not Chart Datum.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128207;</div>
+                <h3>Station Finder</h3>
+                <p>Search 600+ UKHO stations by town, harbour, beach, or postcode. Bookmark your regular marks.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#128483;</div>
+                <h3>Home-Screen Widgets</h3>
+                <p>Compact or expanded widgets with live tide height, countdowns, and a 24-hour mini curve.</p>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <section>
-        <h2>Privacy Policy</h2>
-        <p class="meta"><strong>Effective Date:</strong> November 26, 2026 &nbsp;|&nbsp; <strong>Version:</strong> 2.0 &nbsp;|&nbsp; <strong>App:</strong> Tide Hunter (com.aistudio.tidehunter.morfth)</p>
-        <div class="card policy-body">
-            <h3>1. Information We Collect</h3>
-            <p><strong>Tide Hunter does not collect, store, or transmit any personally identifiable information (PII).</strong> No account creation, login, name, email, phone number, or contacts are required.</p>
-            <h3>2. Location Data</h3>
-            <p>Approximate location may be used solely to identify the nearest UK tidal station when you explicitly request it and grant permission. Location data is matched locally on-device and is never stored or transmitted to developer servers. You can deny location permission and select stations manually at any time.</p>
-            <h3>3. Data We Do Not Collect</h3>
+<section id="screenshots">
+    <div class="container">
+        <div class="section-header">
+            <h2>See the App</h2>
+            <p>Screenshots from the v10.0 release showing dark and light themes across the app.</p>
+        </div>
+        <div class="screenshots-grid">
+            <div class="screenshot-wrap">
+                <img src="screenshot-1.png" alt="Live tide curve with NOW marker">
+                <div class="screenshot-label">Live Tide Curve</div>
+            </div>
+            <div class="screenshot-wrap">
+                <img src="screenshot-2.png" alt="7-Day Tidal Trends sheet">
+                <div class="screenshot-label">7-Day Trends</div>
+            </div>
+            <div class="screenshot-wrap">
+                <img src="screenshot-3.png" alt="Moon &amp; Tides Spring&ndash;Neap guide">
+                <div class="screenshot-label">Moon Phases</div>
+            </div>
+            <div class="screenshot-wrap">
+                <img src="screenshot-4.png" alt="Offline Backup station finder">
+                <div class="screenshot-label">Offline Backup</div>
+            </div>
+            <div class="screenshot-wrap">
+                <img src="screenshot-5.png" alt="Settings and 3-tab guide">
+                <div class="screenshot-label">Settings &amp; Guide</div>
+            </div>
+            <div class="screenshot-wrap">
+                <img src="screenshot-6.png" alt="Home-screen widgets">
+                <div class="screenshot-label">Home Widgets</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="privacy">
+    <div class="container">
+        <div class="privacy-card">
+            <div class="privacy-meta">
+                <span><strong>Effective Date:</strong> November 29, 2026</span>
+                <span><strong>Version:</strong> 10.0</span>
+                <span><strong>App ID:</strong> com.aistudio.tidehunter.morfth</span>
+            </div>
+            <h3>&#128274; Privacy Policy</h3>
+            <p><strong>Tide Hunter does not collect, store, or transmit any personally identifiable information.</strong> No account creation, login, name, email, or phone number is required.</p>
+            <h4>Location Data</h4>
+            <p>Approximate location is used only when you request nearest-station matching and grant permission. It is processed locally on-device to find nearby UKHO stations and is never stored or sent to developer servers. You can deny location permission and select stations manually at any time.</p>
+            <h4>We Do Not Collect</h4>
             <ul>
                 <li>No personal identification or account data</li>
                 <li>No device identifiers or advertising IDs</li>
@@ -134,30 +562,39 @@
                 <li>No social media integration</li>
                 <li>No advertising or marketing services</li>
             </ul>
-            <h3>4. Data Sharing &amp; Security</h3>
-            <p>We do not sell, trade, rent, or share any personal information. The app operates no backend servers of its own. Network requests are made over HTTPS only for live tidal predictions (UKHO EasyTide) and place-name lookups (OpenStreetMap Nominatim / Android Geocoder) &mdash; no user identity, location coordinates, or device identifiers are included.</p>
-            <h3>5. Children&rsquo;s Privacy</h3>
-            <p>Tide Hunter is not directed at children under 13. We do not knowingly collect personal information from children.</p>
-            <h3>6. Your Rights &amp; Choices</h3>
+            <h4>Data Sharing &amp; Security</h4>
+            <p>We do not sell, trade, rent, or share any personal information. The app operates no backend servers. Network requests are made over HTTPS only for live tidal predictions (UKHO EasyTide) and place-name lookups (OpenStreetMap Nominatim / Android Geocoder) &mdash; no user identity, location coordinates, or device identifiers are included.</p>
+            <h4>Your Rights</h4>
             <ul>
-                <li>Grant or revoke location permission anytime via Android Settings &rarr; Apps &rarr; Tide Hunter &rarr; Permissions.</li>
+                <li>Revoke location permission anytime via Android Settings &rarr; Apps &rarr; Tide Hunter &rarr; Permissions.</li>
                 <li>Uninstall the app to remove all locally stored data.</li>
             </ul>
-            <h3>7. Contact</h3>
-            <p>Questions about this policy: contact us through the Tide Hunter Google Play Store listing or via <a href="mailto:arkonix.builds@gmail.com">arkonix.builds@gmail.com</a>.</p>
         </div>
-    </section>
-
-    <div class="links" style="margin-top: 2rem;">
-        <a href="https://github.com/Arkonix-AI">GitHub Profile</a>
-        <span style="color: var(--muted);">|</span>
-        <a href="https://play.google.com/store/apps/details?id=com.aistudio.tidehunter.morfth" target="_blank" rel="noopener">Google Play Store</a>
     </div>
-</div>
+</section>
+
+<section id="contact" style="padding: 4rem 0;">
+    <div class="container">
+        <div class="contact-card">
+            <h3>Questions?</h3>
+            <p>Reach us through the Tide Hunter Google Play Store listing, or email directly.</p>
+            <a href="mailto:arkonix.builds@gmail.com" class="contact-email">
+                &#9993; arkonix.builds@gmail.com
+            </a>
+        </div>
+    </div>
+</section>
 
 <footer>
-    <p>&copy; 2026 Arkonix AI. Tide Hunter is a trademark of Arkonix AI.</p>
-    <p>Hosted on GitHub Pages: <a href="https://arkonix-ai.github.io/tide-hunter-privacy/">arkonix-ai.github.io/tide-hunter-privacy</a></p>
+    <div class="container">
+        <div class="footer-links">
+            <a href="https://github.com/Arkonix-AI" target="_blank" rel="noopener">GitHub Profile</a>
+            <a href="https://play.google.com/store/apps/details?id=com.aistudio.tidehunter.morfth" target="_blank" rel="noopener">Google Play Store</a>
+            <a href="#privacy">Privacy Policy</a>
+        </div>
+        <p>&copy; 2026 Arkonix AI. Tide Hunter is a trademark of Arkonix AI. Independent app &mdash; not affiliated with or endorsed by the Admiralty or UKHO.</p>
+        <p>Hosted on GitHub Pages: <a href="https://arkonix-ai.github.io/Tide-Hunter-Privacy/" style="color: var(--teal);">arkonix-ai.github.io/Tide-Hunter-Privacy</a></p>
+    </div>
 </footer>
 
 </body>
