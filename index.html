@@ -465,6 +465,9 @@
             font-weight: 700;
             margin: 1.75rem 0 0.5rem;
             color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
         }
 
         .privacy-card p {
@@ -483,6 +486,111 @@
         }
 
         .privacy-card li { margin-bottom: 0.35rem; }
+
+        /* ---------- Privacy TL;DR ---------- */
+        .privacy-tldr {
+            background: linear-gradient(135deg, rgba(0, 179, 154, 0.08) 0%, rgba(0, 119, 182, 0.08) 100%);
+            border: 1px solid rgba(0, 179, 154, 0.2);
+            border-radius: 16px;
+            padding: 2rem 2rem 1.75rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .privacy-tldr::before {
+            content: "⚡";
+            position: absolute;
+            top: -1rem;
+            right: -1rem;
+            font-size: 3rem;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .privacy-tldr h4 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text);
+            margin: 0 0 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .privacy-tldr p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.8;
+            margin: 0;
+            max-width: 700px;
+        }
+
+        .privacy-tldr strong { color: var(--cyan); }
+
+        /* ---------- Privacy subsection blocks ---------- */
+        .privacy-block {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 1.25rem;
+            transition: border-color 0.2s;
+        }
+
+        .privacy-block:hover { border-color: var(--teal); }
+
+        .privacy-block h4 {
+            margin: 0 0 0.75rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .privacy-block p {
+            margin: 0 0 0.75rem;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+
+        .privacy-block p:last-child { margin-bottom: 0; }
+
+        .privacy-block ul {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+
+        .privacy-block li { margin-bottom: 0.35rem; }
+
+        /* ---------- Back to top ---------- */
+        .back-to-top {
+            position: fixed;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            width: 48px;
+            height: 48px;
+            background: var(--accent-gradient);
+            color: #fff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.4rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s, box-shadow 0.2s;
+            box-shadow: 0 12px 24px -6px rgba(0, 179, 154, 0.35);
+            z-index: 100;
+        }
+
+        .back-to-top.visible { opacity: 1; transform: translateY(0); }
+        .back-to-top:hover { box-shadow: 0 16px 32px -8px rgba(0, 179, 154, 0.45); }
 
         /* ---------- Contact ---------- */
         .contact-card {
@@ -741,30 +849,68 @@
                 <span><strong>Version:</strong> 2.0</span>
                 <span><strong>App ID:</strong> com.aistudio.tidehunter.morfth</span>
             </div>
-            <p><strong>Tide Hunter does not collect, store, or transmit any personally identifiable information.</strong> No account creation, login, name, email, or phone number is required.</p>
-            <h4>Location Data</h4>
-            <p>Approximate location is used only when you request nearest-station matching and grant permission. It is processed locally on-device to find nearby UKHO stations and is never stored or sent to developer servers. You can deny location permission and select stations manually at any time.</p>
-            <h4>We Do Not Collect</h4>
-            <ul>
-                <li>No personal identification or account data</li>
-                <li>No device identifiers or advertising IDs</li>
-                <li>No analytics or usage tracking SDKs</li>
-                <li>No crash reports sent to third parties</li>
-                <li>No social media integration</li>
-                <li>No advertising or marketing services</li>
-            </ul>
-            <h4>Data Sharing &amp; Security</h4>
-            <p>We do not sell, trade, rent, or share any personal information. The app operates no backend servers. Network requests are made over HTTPS only for live tidal predictions (UKHO EasyTide), station directory sync when charging on Wi-Fi, and place-name lookups (OpenStreetMap Nominatim / Android Geocoder) — no user identity, location coordinates, or device identifiers are included.</p>
-            <h4>Sharing Tide Snapshots</h4>
-            <p>If you tap Share, Android's system share sheet lets you send a snapshot image of the current tide curve (plus a text summary and Play Store link) to an app or contact of your choice. Tide Hunter never receives or tracks what you share; the temporary snapshot PNG is written only to your app's private cache for the share handoff.</p>
-            <h4>Your Rights</h4>
-            <ul>
-                <li>Revoke location permission anytime via Android Settings &rarr; Apps &rarr; Tide Hunter &rarr; Permissions.</li>
-                <li>Uninstall the app to remove all locally stored data.</li>
-            </ul>
+            <p><strong>Tide Hunter does not collect, store, or transmit any personally identifiable information.</strong> No account creation, login, name, email, or phone number is required.
+
+            <div class="privacy-tldr">
+                <h4>&#9733; The short version</h4>
+                <p><strong>Zero data leaves your phone.</strong> Tide Hunter has no backend, no analytics, no ads, and no tracking. Location, saved stations, and tide predictions stay on-device only. If you tap Share, Android hands the snapshot to the app you choose — Tide Hunter never sees it.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h4>&#128247; Location Data</h4>
+                <p>Approximate location is used only when you request nearest-station matching and grant permission. It is processed locally on-device to find nearby UKHO stations and is never stored or sent to developer servers. You can deny location permission and select stations manually at any time.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h4>&#128680; We Do Not Collect</h4>
+                <ul>
+                    <li>No personal identification or account data</li>
+                    <li>No device identifiers or advertising IDs</li>
+                    <li>No analytics or usage tracking SDKs</li>
+                    <li>No crash reports sent to third parties</li>
+                    <li>No social media integration</li>
+                    <li>No advertising or marketing services</li>
+                </ul>
+            </div>
+
+            <div class="privacy-block">
+                <h4>&#128293; Data Sharing &amp; Security</h4>
+                <p>We do not sell, trade, rent, or share any personal information. The app operates no backend servers. Network requests are made over HTTPS only for live tidal predictions (UKHO EasyTide), station directory sync when charging on Wi-Fi, and place-name lookups (OpenStreetMap Nominatim / Android Geocoder) — no user identity, location coordinates, or device identifiers are included.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h4>&#128173; Sharing Tide Snapshots</h4>
+                <p>If you tap Share, Android's system share sheet lets you send a snapshot image of the current tide curve (plus a text summary and Play Store link) to an app or contact of your choice. Tide Hunter never receives or tracks what you share; the temporary snapshot PNG is written only to your app's private cache for the share handoff.</p>
+            </div>
+
+            <div class="privacy-block">
+                <h4>&#128100; Your Rights</h4>
+                <ul>
+                    <li>Revoke location permission anytime via Android Settings &rarr; Apps &rarr; Tide Hunter &rarr; Permissions.</li>
+                    <li>Uninstall the app to remove all locally stored data.</li>
+                </ul>
+            </div>
         </div>
     </div>
 </section>
+
+<a href="#" class="back-to-top" id="backToTop" aria-label="Back to top">&#8593;</a>
+
+<script>
+    // Back to top button
+    const topBtn = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 400) {
+            topBtn.classList.add('visible');
+        } else {
+            topBtn.classList.remove('visible');
+        }
+    });
+    topBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
 
 <section id="contact" style="padding: 5rem 0;">
     <div class="container">
